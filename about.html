@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Про нас - Смачно :)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/about.css">
+    <link rel="stylesheet" href="css/auth-modal.css">
+    <link rel="stylesheet" href="css/auth-toast.css">
+</head>
+<body>
+    <div class="fade-page">
+    <!-- Фіксоване меню -->
+    <header class="header">
+        <nav class="nav-container">
+            <div class="logo">
+                <h1>Смачно <span aria-hidden="true">:)</span></h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="recipes.html">Рецепти</a></li>
+                <li><a href="community-recipes.html">Рецепти користувачів</a></li>
+                <li><a href="about.html" class="active">Про нас</a></li>
+                <li><a href="contacts.html">Контакти</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="login-btn" id="loginBtn">Увійти</button>
+
+                <!-- Profile dropdown shown when user is logged in (hidden by default) -->
+                <div class="profile-container" id="profileContainer" style="display: none; align-items: center;">
+                    <button class="profile-btn" id="profileBtn" type="button">
+                        <span class="profile-avatar">👤</span>
+                        <span class="profile-name" id="profileName">Профіль</span>
+                    </button>
+                    <div class="profile-menu" id="profileMenu" role="menu" aria-hidden="true">
+                        <a href="profile.html" class="profile-menu-item">Мій профіль</a>
+                        <a href="profile.html?tab=recipes" class="profile-menu-item">Мої рецепти</a>
+                        <a href="profile.html?tab=favorites" class="profile-menu-item">Улюблені</a>
+                        <div id="adminMenuSeparator" style="display: none; border-top: 1px solid #ddd; margin: 8px 0;"></div>
+                        <a href="admin.html" class="profile-menu-item" id="adminMenuLink" style="display: none; color: #e74c3c; font-weight: 600;">📊 Адмін панель</a>
+                        <button id="logoutBtn" class="profile-menu-item" style="width: 100%; text-align: left; background: none; border: none; color: inherit; cursor: pointer;">Вийти</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+        <div class="mobile-menu__backdrop" id="mobileMenuBackdrop"></div>
+        <div class="mobile-menu__panel">
+            <button class="mobile-menu__close" id="mobileMenuClose" aria-label="Закрити меню">×</button>
+            <nav class="mobile-menu__nav" aria-label="Мобільне меню">
+                <a href="index.html">Головна</a>
+                <a href="recipes.html">Рецепти</a>
+                <a href="community-recipes.html">Рецепти користувачів</a>
+                <a href="about.html">Про нас</a>
+                <a href="contacts.html">Контакти</a>
+            </nav>
+
+            <!-- Мобільна кнопка логіну (показується якщо НЕ залогінений) -->
+            <button class="mobile-menu__login" id="mobileLoginBtn">УВІЙТИ</button>
+
+            <!-- Мобільний профіль (показується якщо залогінений) -->
+            <div class="mobile-menu__profile" id="mobileMenuProfile" style="display: none;">
+                <a href="profile.html" class="mobile-profile-link">
+                    <span class="mobile-profile-avatar" id="mobileProfileAvatar">👤</span>
+                    <span class="mobile-profile-name" id="mobileProfileName">Профіль</span>
+                </a>
+                <button class="mobile-profile-logout" id="mobileLogoutBtn" aria-label="Вихід">Вихід</button>
+            </div>
+        </div>
+    </div>
+    <button class="mobile-fab" id="mobileFab" aria-label="Відкрити меню"></button>
+
+    <!-- Основний контент -->
+    <main class="about-content">
+        <section class="about-hero">
+            <h1>Про нас</h1>
+            <p class="subtitle">Зробити здорове харчування доступним і простим для кожного</p>
+        </section>
+
+        <section class="mission-section">
+            <div class="mission-content">
+                <div class="mission-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="#FF7A00">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <h2>Наша місія</h2>
+                <p>Ми створили Смачно :), щоб надихнути людей готувати вдома смачну та здорову їжу. Наша мета — зробити кулінарію доступною для всіх, незалежно від рівня майстерності.</p>
+            </div>
+        </section>
+
+        <section class="values-section">
+            <h2>Наші цінності</h2>
+            <div class="values-grid">
+                <div class="value-card">
+                    <div class="value-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="#FF7A00">
+                            <path d="M4 4h16v16H4V4zm1 1v14h14V5H5zm11 4l-5 5-3-3-2 2 5 5 7-7-2-2z"/>
+                        </svg>
+                    </div>
+                    <h3>Глибина рецептів</h3>
+                    <p>Детальні інструкції з фото</p>
+                </div>
+                <div class="value-card">
+                    <div class="value-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="#FF7A00">
+                            <path d="M17 1H7c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm0 18H7V5h10v14z"/>
+                        </svg>
+                    </div>
+                    <h3>Зручність</h3>
+                    <p>Доступ з будь-якого пристрою у будь-який час</p>
+                </div>
+                <div class="value-card">
+                    <div class="value-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="#FF7A00">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5-9h10v2H7z"/>
+                        </svg>
+                    </div>
+                    <h3>Персоналізація</h3>
+                    <p>Рекомендації на основі ваших уподобань</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Футер -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-info">
+                <h3>Про CookBook</h3>
+                <p>Ваш надійний помічник у світі кулінарії. Знаходьте найкращі рецепти та діліться своїми кулінарними шедеврами.</p>
+            </div>
+            <div class="social-links">
+                <a href="https://www.facebook.com/groups/962863450543354/" class="social-link facebook" aria-label="Facebook" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+                <a href="https://www.instagram.com/polli_cooking/" class="social-link instagram" aria-label="Instagram" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-instagram"></i>
+                </a>
+                <a href="https://x.com/KushpoI/with_replies" class="social-link twitter" aria-label="Twitter" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-twitter"></i>
+                </a>
+                <a href="https://www.pinterest.com/byriako/%D1%81%D0%BC%D0%B0%D1%87%D0%BD%D1%96-%D1%81%D1%82%D1%80%D0%B0%D0%B2%D0%B8/" class="social-link pinterest" aria-label="Pinterest" target="_blank" rel="noopener noreferrer">
+                    <i class="fab fa-pinterest-p"></i>
+                </a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 CookBook. Всі права захищено.</p>
+        </div>
+    </footer>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/transition.js"></script>
+    <!-- Auth modal (shared) -->
+    <div class="auth-modal-overlay" id="authModal" aria-hidden="true">
+        <div class="auth-modal" role="dialog" aria-modal="true">
+            <button class="modal-close" id="authModalClose" aria-label="Закрити">×</button>
+            
+            <!-- Logo -->
+            <div class="auth-logo">
+                <span class="auth-logo-text">Смачно :)</span>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">ВХІД</button>
+                <button class="auth-tab" data-tab="register">РЕЄСТРАЦІЯ</button>
+            </div>
+            
+            <div class="auth-content">
+                <!-- Login Form -->
+                <form id="loginForm" class="auth-form active">
+                    <div class="form-group">
+                        <label for="loginName">Ім'я</label>
+                        <input type="text" id="loginName" placeholder="Ваше ім'я" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginEmail">E-mail</label>
+                        <input type="email" id="loginEmail" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Пароль</label>
+                        <input type="password" id="loginPassword" placeholder="********" required>
+                    </div>
+                    <div class="form-checkbox">
+                        <input type="checkbox" id="loginRemember">
+                        <label for="loginRemember">Запам'ятати мене</label>
+                    </div>
+                    <button type="submit" class="auth-submit">УВІЙТИ</button>
+                    <div style="margin-top:8px;text-align:right;">
+                        <a href="#" id="forgotPasswordLink" class="forgot-link">Забули пароль?</a>
+                    </div>
+                </form>
+                
+                <!-- Register Form -->
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="registerName">Ім'я</label>
+                        <input type="text" id="registerName" placeholder="Ваше ім'я" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">E-mail</label>
+                        <input type="email" id="registerEmail" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Пaроль</label>
+                        <input type="password" id="registerPassword" placeholder="********" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerConfirmPassword">Підтвердження паролю</label>
+                        <input type="password" id="registerConfirmPassword" placeholder="********" required>
+                    </div>
+                    <button type="submit" class="auth-submit">ЗАРЕЄСТРУВАТИСЯ</button>
+                </form>
+                <form id="forgotForm" class="auth-form" style="display:none;">
+                    <div class="form-group">
+                        <label for="forgotEmail">Введіть ваш E-mail</label>
+                        <input type="email" id="forgotEmail" placeholder="your@email.com" required>
+                    </div>
+                    <button type="submit" class="auth-submit">Відправити код</button>
+                    <div class="back-row">
+                        <a href="#" id="backToLoginFromForgot" class="back-link">Назад до входу</a>
+                    </div>
+                </form>
+
+                <form id="resetForm" class="auth-form" style="display:none;">
+                    <div class="form-group">
+                        <label for="resetEmail">E-mail</label>
+                        <input type="email" id="resetEmail" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="resetCode">Код з пошти</label>
+                        <input type="text" id="resetCode" placeholder="123456" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="resetNewPassword">Новий пароль</label>
+                        <input type="password" id="resetNewPassword" placeholder="********" required>
+                    </div>
+                    <button type="submit" class="auth-submit">Встановити новий пароль</button>
+                    <div class="back-row">
+                        <a href="#" id="backToLoginFromReset" class="back-link">Назад до входу</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/auth-modal.js"></script>
+</body>
+</html>

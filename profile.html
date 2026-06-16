@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мій профіль — CookBook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="css/recipe-cards.css?v=2">
+    <link rel="stylesheet" href="css/auth-modal.css">
+    <link rel="stylesheet" href="css/auth-toast.css">
+    <link rel="stylesheet" href="css/profile.css">
+        <link rel="stylesheet" href="css/my.comments.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <link rel="stylesheet" href="css/comments.css">
+    <link rel="stylesheet" href="css/confirm-delete-modal.css">
+    <link rel="stylesheet" href="css/settings-profile.css?v=3">
+</head>
+<body>
+    <div class="fade-page visible">
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <div class="logo"><h1>Смачно <span aria-hidden="true">:)</span></h1></div>
+            <ul class="nav-links">
+                <li><a href="index.html">Головна</a></li>
+                <li><a href="recipes.html">Рецепти</a></li>
+                <li><a href="community-recipes.html">Рецепти користувачів</a></li>
+                <li><a href="about.html">Про нас</a></li>
+                <li><a href="contacts.html">Контакти</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button class="login-btn" id="loginBtn">Увійти</button>
+            </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+        <div class="mobile-menu__backdrop" id="mobileMenuBackdrop"></div>
+        <div class="mobile-menu__panel">
+            <button class="mobile-menu__close" id="mobileMenuClose" aria-label="Закрити меню">×</button>
+            <nav class="mobile-menu__nav" aria-label="Мобільне меню">
+                <a href="index.html">Головна</a>
+                <a href="recipes.html">Рецепти</a>
+                <a href="community-recipes.html">Рецепти користувачів</a>
+                <a href="about.html">Про нас</a>
+                <a href="contacts.html">Контакти</a>
+            </nav>
+
+            <!-- Мобільна кнопка логіну (показується якщо НЕ залогінений) -->
+            <button class="mobile-menu__login" id="mobileLoginBtn">УВІЙТИ</button>
+
+            <!-- Мобільний профіль (показується якщо залогінений) -->
+            <div class="mobile-menu__profile" id="mobileMenuProfile" style="display: none;">
+                <a href="profile.html" class="mobile-profile-link">
+                    <span class="mobile-profile-avatar" id="mobileProfileAvatar">👤</span>
+                    <span class="mobile-profile-name" id="mobileProfileName">Профіль</span>
+                </a>
+                <button class="mobile-profile-logout" id="mobileLogoutBtn" aria-label="Вихід">Вихід</button>
+            </div>
+        </div>
+    </div>
+    <button class="mobile-fab" id="mobileFab" aria-label="Відкрити меню"></button>
+
+    <!-- Profile Header Section -->
+    <section class="profile-header">
+        <div class="profile-header-content">
+            <div class="profile-avatar-large">
+                <div class="avatar-upload-wrapper">
+                    <div class="avatar-container" id="profileAvatarDisplay">
+                        <img id="profileAvatarImage" class="avatar-img" src="<?php echo $user['avatar_path'] ?: 'assets/default-avatar.png'; ?>" alt="Аватар користувача">
+                        <span class="avatar-placeholder-icon">👤</span>
+                    </div>
+                    <button type="button" id="changeAvatarBtn" class="avatar-change-btn" aria-label="Змінити фото профілю">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <input type="file" id="profileAvatarInput" accept="image/*" style="display:none;" aria-hidden="true">
+                </div>
+            </div>
+                <div class="profile-info">
+                    <div class="profile-name-row">
+                        <h1 id="profileUsername">Unknown</h1>
+                        <button id="profileNotifBtn" class="profile-header-bell" aria-label="Сповіщення профілю">
+                            <i class="fas fa-bell"></i>
+                            <span id="profileNotifBadge" class="notif-badge" style="display:none">0</span>
+                        </button>
+                    </div>
+                    <!-- moved notifications dropdown here (for profile bell) -->
+                    <div id="notifDropdown" class="notif-dropdown" aria-hidden="true">
+                        <div class="notif-header">
+                            <span class="notif-title">Сповіщення</span>
+                            <button id="notifCloseBtn" class="notif-close" aria-label="Закрити сповіщення">×</button>
+                        </div>
+                        <div id="notifList" class="notif-list">
+                            <div class="notif-empty">Немає сповіщень</div>
+                        </div>
+                        <div class="notif-footer">
+                            <div class="notif-footer-right">
+                                <button id="clearAllBtn" class="btn btn-danger">Очистити</button>
+                                <button id="markAllReadBtn" class="btn btn-secondary">Позначити всі як прочитані</button>
+                            </div>
+                        </div>
+                    </div>
+                <p id="profileEmail">Unknown</p>
+                <p class="profile-stats">
+                    <span class="profile-stat-item"><i class="fas fa-book-open"></i><strong>12</strong> рецептів</span>
+                    <span class="profile-stat-item"><i class="fas fa-comment-alt"></i><strong>34</strong> коментарів</span>
+                    <span class="profile-stat-item"><i class="fas fa-heart"></i><strong>89</strong> улюблених</span>
+                </p>
+            </div>
+            <div class="profile-actions">
+                <button class="btn btn-danger" id="profileLogoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Вийти
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="profile-main">
+        <!-- Tab Navigation -->
+        <div class="profile-tabs-nav" role="tablist" aria-label="Профільні вкладки">
+            <button class="profile-tab-btn active" role="tab" aria-selected="true" aria-controls="tab-favorites" id="tab-favorites-btn" data-tab="favorites">
+                <i class="fas fa-heart"></i> Улюблені рецепти
+            </button>
+            <button class="profile-tab-btn" role="tab" aria-selected="false" aria-controls="tab-comments" id="tab-comments-btn" data-tab="comments">
+                <i class="fas fa-comments"></i> Мої коментарі
+            </button>
+            <button class="profile-tab-btn" role="tab" aria-selected="false" aria-controls="tab-recipes" id="tab-recipes-btn" data-tab="recipes">
+                <i class="fas fa-plus-circle"></i> Мої рецепти
+            </button>
+            <button class="profile-tab-btn" role="tab" aria-selected="false" aria-controls="tab-settings" id="tab-settings-btn" data-tab="settings">
+                <i class="fas fa-cog"></i> Налаштування
+            </button>
+        </div>
+
+        <!-- Tab Contents -->
+        <div class="profile-tabs-content">
+            <!-- Tab: Favorites -->
+            <div class="profile-tab-panel active" id="tab-favorites" role="tabpanel" aria-labelledby="tab-favorites-btn">
+                <h2>Улюблені рецепти</h2>
+                <div class="recipes-grid">
+                    <div class="recipe-card" data-ingredients="Кіноа - 200г|Авокадо - 1 шт|Морква - 2 шт|Огірок - 1 шт|Хумус - 100г" data-steps="Промити кіноа та зварити за інструкцією|Нарізати авокадо та овочі|Змішати всі інгредієнти з хумусом|Подавати охолодженим" data-difficulty="Легка">
+                        <div class="recipe-image" style="background-image: url('images/homepage/salad1.jpg');"></div>
+                        <div class="recipe-info">
+                            <h4>Будда-боул</h4>
+                            <p class="recipe-description">Збалансована страва з зернових, овочів і білка</p>
+                            <div class="recipe-meta">
+                                <div class="meta-left">
+                                    <span class="cook-time">25 хв</span>
+                                    <span class="recipe-category">Вегетаріанський</span>
+                                </div>
+                                <div class="meta-right">
+                                    <button class="recipe-button">Рецепт</button>
+                                    <button class="recipe-like" aria-label="Видалити з улюблених">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recipe-card" data-ingredients="Спагетті - 400г|Яйця - 4 шт|Бекон панчетта - 200г|Пармезан - 100г|Чорний перець - за смаком|Сіль - за смаком" data-steps="Зварити спагетті в підсоленій воді до al dente|Обсмажити панчетту до хрусткості|Змішати яйця з тертим пармезаном та перцем|З'єднати гарячу пасту з соусом|Перемішати швидко|Подавати відразу" data-difficulty="Середня">
+                        <div class="recipe-image" style="background-image: url('images/homepage/pasta1.jpg');"></div>
+                        <div class="recipe-info">
+                            <h4>Паста Карбонара</h4>
+                            <p class="recipe-description">Класична італійська паста з беконом та сиром</p>
+                            <div class="recipe-meta">
+                                <div class="meta-left">
+                                    <span class="cook-time">30 хв</span>
+                                    <span class="recipe-category">Паста</span>
+                                </div>
+                                <div class="meta-right">
+                                    <button class="recipe-button">Рецепт</button>
+                                    <button class="recipe-like" aria-label="Видалити з улюблених">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recipe-card" data-ingredients="Сир маскарпоне - 500г|Яйця - 4 шт|Цукрова пудра - 100г|Кава еспресо - 250мл|Савоярді (печиво) - 24-30 шт|Какао порошок - для посипки" data-steps="Розділити яйця на білки та жовтки|Збити жовтки з цукровою пудрою|Змішати маскарпоне з жовтковою сумішю|Збити білки в тверду піну|Акуратно вмішати білки у маскарпоне|Занурити печиво в кавові розчин|Укласти шари печива та крему в форму|Охолодити мінімум 6 годин|Посипати какао перед подачею" data-difficulty="Середня">
+                        <div class="recipe-image" style="background-image: url('images/homepage/dessert1.jpg');"></div>
+                        <div class="recipe-info">
+                            <h4>Тірамісу</h4>
+                            <p class="recipe-description">Класичний італійський десерт з кавою</p>
+                            <div class="recipe-meta">
+                                <div class="meta-left">
+                                    <span class="cook-time">20 хв</span>
+                                    <span class="recipe-category">Десерт</span>
+                                </div>
+                                <div class="meta-right">
+                                    <button class="recipe-button">Рецепт</button>
+                                    <button class="recipe-like" aria-label="Видалити з улюблених">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Мої коментарі -->
+            <div class="profile-tab-panel" id="tab-comments" role="tabpanel" aria-labelledby="tab-comments-btn">
+                <h2>Мої коментарі</h2>
+                <div id="myCommentsList" class="my-comments-list">
+                    <div class="my-comments-empty">Завантаження коментарів…</div>
+                </div>
+            </div>
+
+         
+            <!-- Tab: My Recipes -->
+            <div class="profile-tab-panel" id="tab-recipes" role="tabpanel" aria-labelledby="tab-recipes-btn">
+                <div class="recipes-header">
+                    <h2>Мої рецепти</h2>
+                        <button class="btn btn-primary" id="profileAddRecipeBtn">
+                            <i class="fas fa-plus"></i> Додати новий рецепт
+                        </button>
+                </div>
+
+                <div class="recipes-grid">
+                    <div class="recipe-card recipe-card-editable" data-recipe-id="1" data-ingredients="" data-steps="" data-difficulty="Середня" data-time="15">
+                        <div class="recipe-image" style="background-image: url('images/homepage/salad1.jpg');">
+                            <div class="recipe-card-actions">
+                                <button type="button" class="recipe-card-action btn-icon" data-id="1" title="Редагувати"><i class="fas fa-edit"></i></button>
+                                <button type="button" class="recipe-card-action btn-icon btn-danger comment-action-btn delete" data-id="1" title="Видалити"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                        </div>
+                        <div class="recipe-info">
+                            <h4>Мій улюблений салат</h4>
+                            <p class="recipe-description">Свіжий салат з органічних овочів та зелені</p>
+                            <div class="recipe-meta">
+                                <div class="meta-left">
+                                    <span class="cook-time">15 хв</span>
+                                    <span style="color: #9aa6b6; font-size: 0.85rem;">👁 145 переглядів</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recipe-card recipe-card-editable" data-recipe-id="2" data-ingredients="" data-steps="" data-difficulty="Легка" data-time="25">
+                        <div class="recipe-image" style="background-image: url('images/homepage/pasta1.jpg');">
+                            <div class="recipe-card-actions">
+                                <button type="button" class="recipe-card-action btn-icon" data-id="2" title="Редагувати"><i class="fas fa-edit"></i></button>
+                                <button type="button" class="recipe-card-action btn-icon btn-danger comment-action-btn delete" data-id="2" title="Видалити"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                        </div>
+                        <div class="recipe-info">
+                            <h4>Веган-паста</h4>
+                            <p class="recipe-description">Смачна паста без тваринних продуктів</p>
+                            <div class="recipe-meta">
+                                <div class="meta-left">
+                                    <span class="cook-time">25 хв</span>
+                                    <span style="color: #9aa6b6; font-size: 0.85rem;">👁 89 переглядів</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-tab-panel" id="tab-settings" role="tabpanel" aria-labelledby="tab-settings-btn">
+                <h2>Налаштування профілю</h2>
+
+                <div class="settings-panel">
+                    <div class="settings-row">
+                        <div class="settings-label">Ім'я профілю</div>
+                        <div class="settings-value" id="settingsProfileName">—</div>
+                    </div>
+                    <div class="settings-row">
+                        <div class="settings-label">E-mail</div>
+                        <div class="settings-value" id="settingsProfileEmail">—</div>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button id="changeNameBtnSettings" class="btn btn-secondary">Змінити ім'я</button>
+                        <button id="changePasswordBtnSettings" class="btn btn-secondary">Змінити пароль</button>
+                        <button id="changeEmailBtnSettings" class="btn btn-secondary">Змінити пошту</button>
+                    </div>
+
+                    <form id="changePasswordFormSettings" class="settings-form" style="display:none;">
+                        <h3>Змінити пароль</h3>
+                        <div class="form-group">
+                            <label>Поточний пароль</label>
+                            <div class="input-with-icon">
+                                <input type="password" id="currentPasswordSettings" placeholder="Поточний пароль">
+                                <button type="button" class="password-toggle" data-target="currentPasswordSettings" aria-label="Показати пароль"><i class="fas fa-eye"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Новий пароль</label>
+                            <div class="input-with-icon">
+                                <input type="password" id="newPasswordSettings" placeholder="Новий пароль">
+                                <button type="button" class="password-toggle" data-target="newPasswordSettings" aria-label="Показати пароль"><i class="fas fa-eye"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Підтвердження паролю</label>
+                            <div class="input-with-icon">
+                                <input type="password" id="confirmNewPasswordSettings" placeholder="Підтвердіть новий пароль">
+                                <button type="button" class="password-toggle" data-target="confirmNewPasswordSettings" aria-label="Показати пароль"><i class="fas fa-eye"></i></button>
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" id="savePasswordSettings" class="btn btn-primary">Зберегти</button>
+                            <button type="button" id="cancelPasswordSettings" class="btn">Скасувати</button>
+                        </div>
+                    </form>
+
+                    <form id="changeEmailFormSettings" class="settings-form" style="display:none;">
+                        <h3>Змінити пошту</h3>
+                        <div class="form-group">
+                            <label>Нова пошта</label>
+                            <input type="email" id="newEmailSettings" placeholder="new@email.com">
+                        </div>
+                        <div id="emailCodeRow" class="form-group" style="display:none;">
+                            <label>Код підтвердження (на стару пошту)</label>
+                            <input type="text" id="emailConfirmCode" placeholder="123456">
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" id="saveEmailSettings" class="btn btn-primary">Відправити код</button>
+                            <button type="button" id="confirmEmailSettings" class="btn btn-primary" style="display:none;">Підтвердити код</button>
+                            <button type="button" id="cancelEmailSettings" class="btn">Скасувати</button>
+                        </div>
+                    </form>
+                    
+                    <form id="changeNameFormSettings" class="settings-form" style="display:none;">
+                        <h3>Змінити ім'я профілю</h3>
+                        <div class="form-group">
+                            <label>Нове ім'я</label>
+                            <input type="text" id="newNameSettings" placeholder="Ваше нове ім'я">
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" id="saveNameSettings" class="btn btn-primary">Зберегти</button>
+                            <button type="button" id="cancelNameSettings" class="btn">Скасувати</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Confirm Modal (used for delete/confirm actions including logout) -->
+    <div id="confirmModal" class="confirm-delete-overlay" role="dialog" aria-hidden="true">
+        <div class="confirm-delete-box" role="document">
+            <div class="confirm-delete-title">Підтвердження</div>
+            <div id="confirmModalMessage" class="confirm-delete-desc">Підтвердіть дію</div>
+            <div class="confirm-delete-actions">
+                <button id="confirmModalNo" class="btn cancel">Ні</button>
+                <button id="confirmModalYes" class="btn confirm">Так</button>
+            </div>
+        </div>
+    </div>
+    <!-- Edit Modal for user recipes -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3>Редагувати рецепт</h3>
+            <form id="edit-recipe-form" class="recipe-form-content" enctype="multipart/form-data">
+                <input type="hidden" id="edit-recipe-id" name="recipe_id">
+
+                <div class="form-group">
+                    <label>📝 Назва рецепта</label>
+                    <input type="text" name="title" id="editRecipeTitle" placeholder="Введіть назву рецепту" required>
+                </div>
+
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label>⚡ Складність</label>
+                        <select name="difficulty" id="editRecipeDifficulty" required>
+                            <option value="Легка">🟢 Легка</option>
+                            <option value="Середня">🟡 Середня</option>
+                            <option value="Важка">🔴 Важка</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>⏱️ Час (хв)</label>
+                        <select name="time" id="editRecipeTime" required>
+                            <option value="5">5 хв</option>
+                            <option value="10">10 хв</option>
+                            <option value="15">15 хв</option>
+                            <option value="20">20 хв</option>
+                            <option value="25">25 хв</option>
+                            <option value="30">30 хв</option>
+                            <option value="45">45 хв</option>
+                            <option value="60">1 годину</option>
+                            <option value="90">1.5 години</option>
+                            <option value="120">2 години</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>🏷️ Категорія</label>
+                        <select name="category" id="editRecipeCategory" required>
+                            <option value="">Оберіть категорію</option>
+                            <option value="breakfast">Сніданок</option>
+                            <option value="lunch">Обід</option>
+                            <option value="dinner">Вечеря</option>
+                            <option value="desserts">Десерти</option>
+                            <option value="salads">Салати</option>
+                            <option value="soups">Супи</option>
+                            <option value="snacks">Закуски</option>
+                            <option value="drinks">Напої</option>
+                            <option value="vegan">Веганські</option>
+                            <option value="pastries">Тістечка</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>📸 Змінити фото</label>
+                    <div class="file-input-wrapper" style="display:flex;align-items:center;gap:10px;">
+                        <input type="file" name="image" id="editRecipeImage" accept="image/*" style="position:absolute;left:-9999px;" aria-hidden="true">
+                        <button type="button" id="editRecipeImageBtn" class="btn">Виберіть файл</button>
+                        <span id="editImageVisibleName" class="file-name">Файл не обраний</span>
+                        <div id="editImageFileName" style="display:none;">✓ Обрано: <span id="editImageFileNameText"></span></div>
+                    </div>
+                    <div id="edit-current-image" class="current-image"></div>
+                </div>
+
+                <div class="form-section">
+                    <h3>📋 Інгредієнти</h3>
+                    <div id="editIngredientsContainer" class="ingredients-list">
+                        <!-- populated dynamically -->
+                    </div>
+                    <button type="button" id="editAddIngredientBtn" class="add-btn">+ Додати інгредієнт</button>
+                </div>
+
+                <div class="form-section">
+                    <h3>👨‍🍳 Етапи приготування</h3>
+                    <div id="editStepsContainer" class="steps-list">
+                        <!-- populated dynamically -->
+                    </div>
+                    <button type="button" id="editAddStepBtn" class="add-btn">+ Додати етап</button>
+                </div>
+
+                <div class="buttons-row" style="margin-top:12px;">
+                    <button type="submit" class="submit-btn">Зберегти зміни</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="auth-modal-overlay" id="authModal" aria-hidden="true">
+        <div class="auth-modal" role="dialog" aria-modal="true">
+            <button class="modal-close" id="authModalClose" aria-label="Закрити">×</button>
+            
+            <div class="auth-logo">
+                <span class="auth-logo-text">Смачно :)</span>
+            </div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">ВХІД</button>
+                <button class="auth-tab" data-tab="register">РЕЄСТРАЦІЯ</button>
+            </div>
+            
+            <div class="auth-content">
+                <form id="loginForm" class="auth-form active">
+                    <div class="form-group">
+                        <label for="loginName">Ім'я</label>
+                        <input type="text" id="loginName" name="loginName" placeholder="Ваше ім'я" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginEmail">E-mail</label>
+                        <input type="email" id="loginEmail" name="loginEmail" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Пароль</label>
+                        <input type="password" id="loginPassword" name="loginPassword" placeholder="********" required>
+                    </div>
+                    <div class="form-checkbox">
+                        <input type="checkbox" id="loginRemember">
+                        <label for="loginRemember">Запам'ятати мене</label>
+                    </div>
+                    <button type="submit" class="auth-submit">УВІЙТИ</button>
+                    <div style="margin-top:8px;text-align:right;">
+                        <a href="#" id="forgotPasswordLink" class="forgot-link">Забули пароль?</a>
+                    </div>
+                </form>
+                
+                <form id="forgotForm" class="auth-form" style="display:none;">
+                    <div class="form-group">
+                        <label for="forgotEmail">Введіть ваш E-mail</label>
+                        <input type="email" id="forgotEmail" placeholder="your@email.com" required>
+                    </div>
+                    <button type="submit" class="auth-submit">Відправити код</button>
+                    <div class="back-row">
+                        <a href="#" id="backToLoginFromForgot" class="back-link">Назад до входу</a>
+                    </div>
+                </form>
+
+                <form id="resetForm" class="auth-form" style="display:none;">
+                    <div class="form-group">
+                        <label for="resetEmail">E-mail</label>
+                        <input type="email" id="resetEmail" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="resetCode">Код з пошти</label>
+                        <input type="text" id="resetCode" placeholder="123456" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="resetNewPassword">Новий пароль</label>
+                        <input type="password" id="resetNewPassword" placeholder="********" required>
+                    </div>
+                    <button type="submit" class="auth-submit">Встановити новий пароль</button>
+                    <div class="back-row">
+                        <a href="#" id="backToLoginFromReset" class="back-link">Назад до входу</a>
+                    </div>
+                </form>
+                
+                <form id="registerForm" class="auth-form">
+                    <div class="form-group">
+                        <label for="registerName">Ім'я</label>
+                        <input type="text" id="registerName" name="registerName" placeholder="Ваше ім'я" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">E-mail</label>
+                        <input type="email" id="registerEmail" name="registerEmail" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Пароль</label>
+                        <input type="password" id="registerPassword" name="registerPassword" placeholder="********" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerConfirmPassword">Підтвердження паролю</label>
+                        <input type="password" id="registerConfirmPassword" name="registerConfirmPassword" placeholder="********" required>
+                    </div>
+                    <button type="submit" class="auth-submit">ЗАРЕЄСТРУВАТИСЯ</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Recipe Modal (inserted in profile) -->
+    <div class="create-recipe-overlay" id="createRecipeOverlay" style="display:none;">
+        <div class="create-recipe-modal" style="max-width: 900px; max-height: 90vh;">
+            <button type="button" class="modal-close" id="createRecipeClose">×</button>
+            <div class="modal-header">
+                <h1>👨‍🍳 Створення рецепта</h1>
+                <p>Поділіться своїм смачним рецептом зі спільнотою</p>
+            </div>
+            <form id="profileCreateRecipeForm" enctype="multipart/form-data" class="recipe-form-content" novalidate>
+                
+                <!-- Назва рецепта -->
+                <div class="form-group">
+                    <label>📝 Назва рецепта</label>
+                    <input type="text" name="title" id="profileRecipeTitle" placeholder="Введіть назву рецепту" required>
+                </div>
+
+                <!-- Складність, Час, Категорія -->
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label>⚡ Складність</label>
+                        <select name="difficulty" id="profileRecipeDifficulty" required>
+                            <option value="Легка">🟢 Легка</option>
+                            <option value="Середня" selected>🟡 Середня</option>
+                            <option value="Важка">🔴 Важка</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>⏱️ Час (хв)</label>
+                        <select name="time" id="profileRecipeTime" required>
+                            <option value="5">5 хв</option>
+                            <option value="10">10 хв</option>
+                            <option value="15">15 хв</option>
+                            <option value="20">20 хв</option>
+                            <option value="25">25 хв</option>
+                            <option value="30" selected>30 хв</option>
+                            <option value="45">45 хв</option>
+                            <option value="60">1 годину</option>
+                            <option value="90">1.5 години</option>
+                            <option value="120">2 години</option>
+                            <option value="180">3 години</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>🏷️ Категорія</label>
+                        <select name="category" id="profileRecipeCategory" required>
+                            <option value="">Оберіть категорію</option>
+                            <option value="breakfast">Сніданок</option>
+                            <option value="lunch">Обід</option>
+                            <option value="dinner">Вечеря</option>
+                            <option value="desserts">Десерти</option>
+                            <option value="salads">Салати</option>
+                            <option value="soups">Супи</option>
+                            <option value="snacks">Закуски</option>
+                            <option value="drinks">Напої</option>
+                            <option value="vegan">Веганські</option>
+                            <option value="pastries">Тістечка</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Додати фото -->
+                <div class="form-group">
+                    <label>📸 Додати фото <span style="color: #ff6b6b;">*</span></label>
+                    <div class="file-input-wrapper" style="display:flex;align-items:center;gap:10px;">
+                        <input type="file" name="image" id="profileRecipeImage" accept="image/*" required style="position:absolute;left:-9999px;" aria-hidden="true">
+                        <button type="button" id="profileRecipeImageBtn" class="btn">Виберіть файл</button>
+                        <span id="profileImageFileName" class="file-name">Файл не обраний</span>
+                        <!-- legacy file info used by JS (kept for compatibility) -->
+                        <div id="imageFileName" style="display: none;">
+                            ✓ Обрано: <span id="imageFileNameText"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Інгредієнти -->
+                <div class="form-section">
+                    <h3>📋 Інгредієнти</h3>
+                    <div id="profileIngredientsContainer" class="ingredients-list">
+                        <div class="ingredient-item">
+                            <span class="ingredient-number">1.</span>
+                            <input type="text" name="ingredients[]" placeholder="Спагетті - 300г">
+                            <button type="button" class="delete-btn" style="display: none;" title="Видалити інгредієнт">✕</button>
+                        </div>
+                        <div class="ingredient-item">
+                            <span class="ingredient-number">2.</span>
+                            <input type="text" name="ingredients[]" placeholder="Помідори черрі - 200г">
+                            <button type="button" class="delete-btn" style="display: none;" title="Видалити інгредієнт">✕</button>
+                        </div>
+                    </div>
+                    <button type="button" id="profileAddIngredientBtn" class="add-btn">+ Додати інгредієнт</button>
+                </div>
+
+                <!-- Етапи приготування -->
+                <div class="form-section">
+                    <h3>👨‍🍳 Етапи приготування</h3>
+                    <div id="profileStepsContainer" class="steps-list">
+                        <div class="step-item">
+                            <span class="step-number">1.</span>
+                            <textarea name="steps[]" placeholder="Опишіть перший етап приготування..."></textarea>
+                            <button type="button" class="delete-btn" style="display: none;" title="Видалити етап">✕</button>
+                        </div>
+                    </div>
+                    <button type="button" id="profileAddStepBtn" class="add-btn">+ Додати етап</button>
+                </div>
+
+                <button type="submit" class="submit-btn">🚀 Опублікувати рецепт</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/auth-modal.js"></script>
+    <script src="js/comments.js"></script>
+    <script src="js/confirm-delete-modal.js"></script>
+    <script src="js/toast-helper.js"></script>
+    <script src="js/my.comments.js"></script>
+    <script src="js/settings-profile.js"></script>
+    <script src="js/profile.js"></script>
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="confirm-modal-overlay" aria-hidden="true">
+        <div class="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+            <div class="confirm-modal-icon">⚠️</div>
+            <h3 id="confirmModalTitle">Підтвердіть дію</h3>
+            <p id="confirmModalMessage">Ви впевнені?</p>
+            <div class="confirm-modal-actions">
+                <button id="confirmModalNo" class="btn btn-secondary">Ні</button>
+                <button id="confirmModalYes" class="btn btn-danger">Так</button>
+            </div>
+        </div>
+    </div>
+    <!-- Avatar Confirm Modal -->
+    <div id="avatarConfirmModal" class="avatar-confirm-overlay" aria-hidden="true">
+        <div class="avatar-confirm-box" role="dialog" aria-modal="true" aria-labelledby="avatarConfirmModalTitle">
+            <div class="avatar-confirm-title" id="avatarConfirmModalTitle">Підтвердження</div>
+            <div id="avatarConfirmModalMessage" class="avatar-confirm-desc">Ви дійсно хочете встановити це фото як аватарку?</div>
+            <div class="avatar-confirm-actions">
+                <button id="avatarConfirmModalNo" class="btn cancel">Ні</button>
+                <button id="avatarConfirmModalYes" class="btn confirm">Так</button>
+            </div>
+        </div>
+    </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Адмін Панель - Рецепти</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin-panel.css">
+    <link rel="stylesheet" href="css/admin-delete-modal.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Боковое меню -->
+        <aside class="admin-sidebar">
+            <div class="admin-logo">
+                <h1>Адмін Панель</h1>
+            </div>
+            <nav class="admin-nav">
+                <ul>
+                    <li><a href="#" class="nav-link active" data-section="recipes">Рецепти</a></li>
+                    <li><a href="#" class="nav-link" data-section="user-recipes">Рецепти користувачів</a></li>
+                    <li><a href="#" class="nav-link" data-section="users">Користувачі</a></li>
+                    <li><a href="#" class="nav-link" data-section="add-recipe">Додати рецепт</a></li>
+                   
+                </ul>
+            </nav>
+            <div class="admin-user-info">
+                <p id="admin-username">Адмін</p>
+                <button id="logout-btn" class="logout-btn">Вийти</button>
+            </div>
+        </aside>
+
+        <!-- Основний контент -->
+        <main class="admin-main">
+            <!-- Заголовок -->
+            <header class="admin-header">
+                <h2 id="section-title">Рецепти</h2>
+            </header>
+
+            <!-- Секція Рецепти -->
+            <section id="recipes-section" class="admin-section active">
+                <div class="recipes-toolbar">
+                    <input type="text" id="search-recipes" placeholder="Пошук рецептів..." class="search-input">
+                    <button id="refresh-recipes-btn" class="btn btn-primary">Оновити</button>
+                </div>
+                <div id="recipes-list" class="recipes-table-container">
+                    <table class="recipes-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Назва</th>
+                                <th>Категорія</th>
+                                <th>Дата створення</th>
+                                <th>Дії</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recipes-tbody">
+                            <tr>
+                                <td colspan="5" class="loading-text">Завантаження...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Секція Рецепти користувачів -->
+            <section id="user-recipes-section" class="admin-section">
+                <h3>Рецепти користувачів</h3>
+                
+                <!-- Таби для фільтрації -->
+                <div class="user-recipes-tabs" style="display: flex; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 0;">
+                    <button class="user-recipes-tab active" data-status="pending" style="padding: 12px 20px; background: none; border: none; cursor: pointer; font-weight: 600; color: var(--secondary-color); border-bottom: 3px solid var(--secondary-color); margin-bottom: -2px;">На модерації</button>
+                    <button class="user-recipes-tab" data-status="approved" style="padding: 12px 20px; background: none; border: none; cursor: pointer; font-weight: 600; color: #7f8c8d; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: color 0.3s ease;">Опубліковані</button>
+                </div>
+
+                <div class="recipes-toolbar">
+                    <input type="text" id="search-user-recipes" placeholder="Пошук..." class="search-input">
+                    <button id="refresh-user-recipes-btn" class="btn btn-primary">Оновити</button>
+                </div>
+                
+                <div id="user-recipes-list" class="recipes-table-container">
+                    <table class="recipes-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Назва</th>
+                                <th>Користувач</th>
+                                <th>Категорія</th>
+                                <th>Складність</th>
+                                <th>Час</th>
+                                <th>Дата</th>
+                                <th>Дії</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-recipes-tbody">
+                            <tr><td colspan="8" class="loading-text">Завантаження...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Секція Користувачі -->
+            <section id="users-section" class="admin-section">
+                <h3>Керування користувачами</h3>
+
+                <div class="recipes-toolbar">
+                    <input type="text" id="search-users" placeholder="Пошук за ніком..." class="search-input">
+                    <button id="refresh-users-btn" class="btn btn-primary">Оновити</button>
+                </div>
+
+                <div id="users-list" class="recipes-table-container">
+                    <table class="recipes-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Нікнейм</th>
+                                <th>Email</th>
+                                <th>Роль</th>
+                                <th>Статус</th>
+                                <th>Дата реєстрації</th>
+                                <th>Дії</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <tr><td colspan="7" class="loading-text">Завантаження...</td></tr>
+                        </tbody>
+                    </table>
+                    
+                </div>
+            </section>
+
+            <!-- Секція Додати рецепт -->
+            <section id="add-recipe-section" class="admin-section">
+                <h3>Додати новий рецепт</h3>
+
+                <form id="add-recipe-form" class="recipe-form" enctype="multipart/form-data">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="recipe-title">Назва рецепту *</label>
+                            <input type="text" id="recipe-title" name="title" required placeholder="Введіть назву рецепту">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="recipe-category">Категорія</label>
+                            <select id="recipe-category" name="category">
+                                <option value="">Оберіть категорію</option>
+                                <option value="breakfast">Сніданок</option>
+                                <option value="lunch">Обід</option>
+                                <option value="dinner">Вечеря</option>
+                                <option value="desserts">Десерти</option>
+                                <option value="salads">Салати</option>
+                                <option value="soups">Супи</option>
+                                <option value="snacks">Закуски</option>
+                                <option value="drinks">Напої</option>
+                                <option value="vegan">Веганські</option>
+                                    <option value="pastries">Тістечка</option>
+                                    <option value="season_spring">Весняні страви</option>
+                                    <option value="season_summer">Літні страви</option>
+                                    <option value="season_autumn">Осінні страви</option>
+                                    <option value="season_winter">Зимові страви</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="recipe-difficulty">Складність</label>
+                            <select id="recipe-difficulty" name="difficulty">
+                                <option value="">Оберіть</option>
+                                <option value="Легка">Легка</option>
+                                <option value="Середня">Середня</option>
+                                <option value="Важка">Важка</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="recipe-time">Час приготування (хв)</label>
+                            <input type="number" id="recipe-time" name="time" min="0" placeholder="Наприклад: 30">
+                        </div>
+                    </div>
+
+                    <!-- Інгредієнти -->
+                    <div class="form-section">
+                        <h4>📋 Інгредієнти</h4>
+                        <div id="ingredientsContainer" class="ingredients-list">
+                            <div class="ingredient-item">
+                                <span class="ingredient-number">1.</span>
+                                <input type="text" name="ingredients[]" placeholder="Додайте інгредієнт">
+                                <button type="button" class="delete-btn" style="display: none;" title="Видалити">✕</button>
+                            </div>
+                        </div>
+                        <button type="button" id="addIngredientBtn" class="add-btn">+ Додати інгредієнт</button>
+                    </div>
+
+                    <!-- Етапи приготування -->
+                    <div class="form-section">
+                        <h4>👨‍🍳 Етапи приготування</h4>
+                        <div id="stepsContainer" class="steps-list">
+                            <div class="step-item">
+                                <span class="step-number">1.</span>
+                                <textarea name="steps[]" placeholder="Опишіть перший етап приготування..."></textarea>
+                                <button type="button" class="delete-btn" style="display: none;" title="Видалити">✕</button>
+                            </div>
+                        </div>
+                        <button type="button" id="addStepBtn" class="add-btn">+ Додати етап</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipe-image">Зображення рецепту</label>
+                        <div class="custom-file-input" style="display:flex;align-items:center;gap:10px;">
+                            <input type="file" id="recipe-image" name="image" accept="image/*" style="position:absolute;left:-9999px;" aria-hidden="true">
+                            <button type="button" id="recipe-image-btn" class="btn">Виберіть файл</button>
+                            <span id="recipe-image-filename" class="file-name">Файл не обраний</span>
+                        </div>
+                        <small>Приймаються формати: JPG, PNG, GIF, WebP (макс. 5MB)</small>
+                        <div id="add-image-preview" class="current-image" aria-hidden="true"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recipe-featured">Рецепт дня</label>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <input type="checkbox" id="recipe-featured" name="is_featured" value="1">
+                            <label for="recipe-featured" style="margin:0;">Показувати на головній як рецепт дня</label>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success">Додати рецепт</button>
+                        <button type="reset" class="btn btn-secondary">Скинути</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Секція Налаштування видалена для адмін-панелі -->
+        </main>
+    </div>
+
+    <!-- Modal для редагування рецепту -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h3>Редагувати рецепт</h3>
+            <form id="edit-recipe-form" class="recipe-form" enctype="multipart/form-data">
+                <input type="hidden" id="edit-recipe-id" name="recipe_id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="edit-recipe-title">Назва рецепту *</label>
+                        <input type="text" id="edit-recipe-title" name="title" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-recipe-category">Категорія</label>
+                        <select id="edit-recipe-category" name="category">
+                            <option value="">Оберіть категорію</option>
+                            <option value="breakfast">Сніданок</option>
+                            <option value="lunch">Обід</option>
+                            <option value="dinner">Вечеря</option>
+                            <option value="desserts">Десерти</option>
+                            <option value="salads">Салати</option>
+                            <option value="soups">Супи</option>
+                            <option value="snacks">Закуски</option>
+                            <option value="drinks">Напої</option>
+                            <option value="vegan">Веганські</option>
+                            <option value="pastries">Тістечка</option>
+                            <option value="season_spring">Весняні страви</option>
+                            <option value="season_summer">Літні страви</option>
+                            <option value="season_autumn">Осінні страви</option>
+                            <option value="season_winter">Зимові страви</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-recipe-difficulty">Складність</label>
+                        <select id="edit-recipe-difficulty" name="difficulty">
+                            <option value="">Оберіть</option>
+                            <option value="Легка">Легка</option>
+                            <option value="Середня">Середня</option>
+                            <option value="Важка">Важка</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-recipe-time">Час приготування (хв)</label>
+                        <input type="number" id="edit-recipe-time" name="time" min="0">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>📋 Інгредієнти</h4>
+                    <div id="editIngredientsContainer" class="ingredients-list">
+                        <!-- items will be injected here -->
+                    </div>
+                    <button type="button" id="editAddIngredientBtn" class="add-btn">+ Додати інгредієнт</button>
+                </div>
+
+                <div class="form-section">
+                    <h4>👨‍🍳 Етапи приготування</h4>
+                    <div id="editStepsContainer" class="steps-list">
+                        <!-- items will be injected here -->
+                    </div>
+                    <button type="button" id="editAddStepBtn" class="add-btn">+ Додати етап</button>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-recipe-image">Зображення рецепту</label>
+                    <div class="custom-file-input" style="display:flex;align-items:center;gap:10px;">
+                        <input type="file" id="edit-recipe-image" name="image" accept="image/*" style="position:absolute;left:-9999px;" aria-hidden="true">
+                        <button type="button" id="edit-recipe-image-btn" class="btn">Виберіть файл</button>
+                        <span id="edit-recipe-image-filename" class="file-name">Файл не обраний</span>
+                    </div>
+                    <div id="edit-current-image" class="current-image"></div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">Зберегти</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+  
+
+    <script src="js/admin-delete-modal.js"></script>
+    <script src="js/admin-panel.js"></script>
+</body>
+</html>

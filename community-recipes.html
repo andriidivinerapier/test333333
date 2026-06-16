@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рецепти користувачів — CookBook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="css/recipes.css?v=2">
+    <link rel="stylesheet" href="css/recipe-cards.css?v=2">
+    <link rel="stylesheet" href="css/modal.css?v=2">
+    <link rel="stylesheet" href="css/auth-modal.css?v=2">
+    <link rel="stylesheet" href="css/auth-toast.css?v=2">
+    <link rel="stylesheet" href="css/comments.css?v=2">
+    <link rel="stylesheet" href="css/confirm-delete-modal.css">
+</head>
+<body>
+    <div class="fade-page visible">
+        <!-- Header Navigation -->
+        <header class="header">
+            <nav class="nav-container">
+                <div class="logo">
+                    <h1>Смачно <span aria-hidden="true">:)</span></h1>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="index.html">Головна</a></li>
+                    <li><a href="recipes.html">Рецепти</a></li>
+                    <li><a href="community-recipes.html" class="active">Рецепти користувачів</a></li>
+                    <li><a href="about.html">Про нас</a></li>
+                    <li><a href="contacts.html">Контакти</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <button class="login-btn" id="loginBtn">Увійти</button>
+
+                    <!-- Profile dropdown shown when user is logged in -->
+                    <div class="profile-container" id="profileContainer" style="display: none;">
+                        <button class="profile-btn" id="profileBtn" type="button">
+                            <span class="profile-avatar">👤</span>
+                            <span class="profile-name" id="profileName">Профіль</span>
+                        </button>
+                        <div class="profile-menu" id="profileMenu" role="menu" aria-hidden="true">
+                            <a href="profile.html" class="profile-menu-item">Мій профіль</a>
+                            <a href="profile.html?tab=recipes" class="profile-menu-item">Мої рецепти</a>
+                            <a href="profile.html?tab=favorites" class="profile-menu-item">Улюблені</a>
+                            <div id="adminMenuSeparator" style="display: none; border-top: 1px solid #ddd; margin: 8px 0;"></div>
+                            <a href="admin.html" class="profile-menu-item" id="adminMenuLink" style="display: none; color: #e74c3c; font-weight: 600;">📊 Адмін панель</a>
+                            <button id="logoutBtn" class="profile-menu-item" style="width: 100%; text-align: left; background: none; border: none; color: inherit; cursor: pointer;">Вийти</button>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+            <div class="mobile-menu__backdrop" id="mobileMenuBackdrop"></div>
+            <div class="mobile-menu__panel">
+                <button class="mobile-menu__close" id="mobileMenuClose" aria-label="Закрити меню">×</button>
+                <nav class="mobile-menu__nav" aria-label="Мобільне меню">
+                    <a href="index.html">Головна</a>
+                    <a href="recipes.html">Рецепти</a>
+                    <a href="community-recipes.html">Рецепти користувачів</a>
+                    <a href="about.html">Про нас</a>
+                    <a href="contacts.html">Контакти</a>
+                </nav>
+
+                <!-- Мобільна кнопка логіну (показується якщо НЕ залогінений) -->
+                <button class="mobile-menu__login" id="mobileLoginBtn">УВІЙТИ</button>
+
+                <!-- Мобільний профіль (показується якщо залогінений) -->
+                <div class="mobile-menu__profile" id="mobileMenuProfile" style="display: none;">
+                    <a href="profile.html" class="mobile-profile-link">
+                        <span class="mobile-profile-avatar" id="mobileProfileAvatar">👤</span>
+                        <span class="mobile-profile-name" id="mobileProfileName">Профіль</span>
+                    </a>
+                    <button class="mobile-profile-logout" id="mobileLogoutBtn" aria-label="Вихід">Вихід</button>
+                </div>
+            </div>
+        </div>
+        <button class="mobile-fab" id="mobileFab" aria-label="Відкрити меню"></button>
+
+        <!-- Main Content -->
+        <main class="recipes-page" style="padding:2rem; margin-top:70px;">
+            <div class="recipes-header">
+                <div>
+                    <h2>👥 Рецепти від спільноти</h2>
+                    <p style="color: #9aa6b6; margin-top: 0.5rem;">Відкривайте нові смачні рецепти, створені іншими кулінарами</p>
+                </div>
+                <div class="header-actions">
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <input type="text" id="filterInput" class="page-search" placeholder="Пошук рецептів...">
+                        <button class="catalog-button" id="filterBtn" aria-label="Пошук">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:8px; vertical-align:middle;">
+                                <circle cx="11" cy="11" r="6"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                            <span>Пошук</span>
+                        </button>
+                        <div style="position:relative; margin-left:6px;">
+                            <button id="catalogBtnCommunity" class="catalog-button" aria-label="Категорії">Категорії</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recipes Grid -->
+            <section class="recipes-grid" id="recipesGrid" aria-live="polite">
+                <!-- recipes will be injected here -->
+            </section>
+
+            <!-- Pagination -->
+            <div class="pagination" id="pagination" style="max-width:1200px;margin:1.5rem auto;display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;"></div>
+
+            <!-- No Recipes Message -->
+            <div id="noRecipesMessage" style="max-width:1200px;margin:2rem auto;display:none;text-align:center;color:#9aa6b6;">
+                <p style="font-size:1.2rem;">😔 Рецептів не знайдено.</p>
+                <p>Спробуйте змінити критерії пошуку або створіть свій рецепт!</p>
+            </div>
+
+            <!-- Loading indicator -->
+            <div id="loadingSpinner" style="max-width:1200px;margin:2rem auto;text-align:center;display:none;">
+                <p style="color: #9aa6b6;">⏳ Завантаження рецептів...</p>
+            </div>
+        </main>
+
+        <!-- Recipe Modal -->
+        <div class="recipe-modal-overlay" id="recipeModal" aria-hidden="true">
+            <div class="recipe-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+                <button class="modal-close" id="modalClose" aria-label="Закрити">×</button>
+                <div class="modal-image-wrap">
+                    <img src="images/homepage/salad1.jpg" alt="Фото страви" id="modalImage">
+                </div>
+                <div class="modal-body">
+                    <h3 id="modalTitle">Рецепт</h3>
+                    <div class="modal-tags">
+                        <span class="tag difficulty" id="modalDifficulty">Середня</span>
+                        <span class="tag time" id="modalTime">30 хв</span>
+                    </div>
+
+                    <section class="modal-section ingredients">
+                        <h4>Інгредієнти:</h4>
+                        <ul class="ingredients-list" id="modalIngredients">
+                            <!-- ingredients populated by JS -->
+                        </ul>
+                    </section>
+
+                    <section class="modal-section preparation">
+                        <h4>Приготування:</h4>
+                        <ol id="modalPreparation">
+                            <!-- steps populated by JS -->
+                        </ol>
+                    </section>
+                        <section class="comments-section" aria-labelledby="commentsTitle">
+                            <h4 id="commentsTitle">Коментарі</h4>
+                            <div class="comments-list" id="modalCommentsList">
+                                <!-- comments loaded by JS -->
+                            </div>
+                            <form id="modalCommentForm" class="comment-form">
+                                <textarea name="comment" placeholder="Напишіть коментар..." required></textarea>
+                                <button type="submit">Надіслати</button>
+                            </form>
+                        </section>
+                </div>
+            </div>
+        </div>
+
+        <!-- Catalog Modal (community page) -->
+        <div id="catalogModalCommunity" class="modal" aria-hidden="true">
+            <div class="modal-content">
+                <button id="closeCatalogCommunity" class="modal-close" aria-label="Закрити">×</button>
+                <h3>Вибрати категорію</h3>
+                <div class="categories-modal-grid">
+                    <button class="cat-btn" data-category="all">Усі</button>
+                    <button class="cat-btn" data-category="breakfast">Сніданки</button>
+                    <button class="cat-btn" data-category="lunch">Обід</button>
+                    <button class="cat-btn" data-category="dinner">Вечеря</button>
+                    <button class="cat-btn" data-category="soups">Супи</button>
+                    <button class="cat-btn" data-category="salads">Салати</button>
+                    <button class="cat-btn" data-category="desserts">Десерти</button>
+                    <button class="cat-btn" data-category="snacks">Закуски</button>
+                    <button class="cat-btn" data-category="drinks">Напої</button>
+                    <button class="cat-btn" data-category="vegan">Веганські</button>
+                    <button class="cat-btn" data-category="pastries">Тістечка</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auth Modal -->
+        <div class="auth-modal-overlay" id="authModal" aria-hidden="true">
+            <div class="auth-modal" role="dialog" aria-modal="true">
+                <button class="modal-close" id="authModalClose" aria-label="Закрити">×</button>
+                
+                <!-- Logo -->
+                <div class="auth-logo">
+                    <span class="auth-logo-text">Смачно :)</span>
+                </div>
+
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-tab="login">ВХІД</button>
+                    <button class="auth-tab" data-tab="register">РЕЄСТРАЦІЯ</button>
+                </div>
+                
+                <div class="auth-content">
+                    <!-- Login Form -->
+                    <form id="loginForm" class="auth-form active">
+                        <div class="form-group">
+                            <label for="loginName">Ім'я</label>
+                            <input type="text" id="loginName" name="loginName" placeholder="Ваше ім'я" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="loginEmail">E-mail</label>
+                            <input type="email" id="loginEmail" name="loginEmail" placeholder="your@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Пароль</label>
+                            <input type="password" id="loginPassword" name="loginPassword" placeholder="********" required>
+                        </div>
+                        <div class="form-checkbox">
+                            <input type="checkbox" id="loginRemember" name="loginRemember">
+                            <label for="loginRemember">Запам'ятати мене</label>
+                        </div>
+                        <button type="submit" class="auth-submit">УВІЙТИ</button>
+                        <div style="margin-top:8px;text-align:right;">
+                            <a href="#" id="forgotPasswordLink" class="forgot-link">Забули пароль?</a>
+                        </div>
+                    </form>
+
+                    <form id="forgotForm" class="auth-form" style="display:none;">
+                        <div class="form-group">
+                            <label for="forgotEmail">Введіть ваш E-mail</label>
+                            <input type="email" id="forgotEmail" placeholder="your@email.com" required>
+                        </div>
+                        <button type="submit" class="auth-submit">Відправити код</button>
+                        <div class="back-row">
+                            <a href="#" id="backToLoginFromForgot" class="back-link">Назад до входу</a>
+                        </div>
+                    </form>
+
+                    <form id="resetForm" class="auth-form" style="display:none;">
+                        <div class="form-group">
+                            <label for="resetEmail">E-mail</label>
+                            <input type="email" id="resetEmail" placeholder="your@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="resetCode">Код з пошти</label>
+                            <input type="text" id="resetCode" placeholder="123456" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="resetNewPassword">Новий пароль</label>
+                            <input type="password" id="resetNewPassword" placeholder="********" required>
+                        </div>
+                        <button type="submit" class="auth-submit">Встановити новий пароль</button>
+                        <div class="back-row">
+                            <a href="#" id="backToLoginFromReset" class="back-link">Назад до входу</a>
+                        </div>
+                    </form>
+                    
+                    <!-- Register Form -->
+                    <form id="registerForm" class="auth-form">
+                        <div class="form-group">
+                            <label for="registerName">Ім'я</label>
+                            <input type="text" id="registerName" name="registerName" placeholder="Ваше ім'я" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerEmail">E-mail</label>
+                            <input type="email" id="registerEmail" name="registerEmail" placeholder="your@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerPassword">Пароль</label>
+                            <input type="password" id="registerPassword" name="registerPassword" placeholder="********" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerConfirmPassword">Підтвердження паролю</label>
+                            <input type="password" id="registerConfirmPassword" name="registerConfirmPassword" placeholder="********" required>
+                        </div>
+                        <button type="submit" class="auth-submit">ЗАРЕЄСТРУВАТИСЯ</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/transition.js"></script>
+    <script src="js/auth-modal.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/confirm-delete-modal.js"></script>
+    <script src="js/comments.js"></script>
+    <script>
+    // Community Recipes Page
+    document.addEventListener('DOMContentLoaded', () => {
+        const grid = document.getElementById('recipesGrid');
+        const noRecipesMsg = document.getElementById('noRecipesMessage');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const filterInput = document.getElementById('filterInput');
+        const filterBtn = document.getElementById('filterBtn');
+        const modal = document.getElementById('recipeModal');
+        const modalClose = document.getElementById('modalClose');
+
+        // Escape HTML
+        function escapeHtml(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // map stored category keys to human-friendly Ukrainian labels
+        function mapCategory(key) {
+            if (!key) return '';
+            const map = {
+                breakfast: 'Сніданки',
+                lunch: 'Обід',
+                dinner: 'Вечеря',
+                desserts: 'Десерти',
+                salads: 'Салати',
+                soups: 'Супи',
+                snacks: 'Закуски',
+                drinks: 'Напої',
+                vegan: 'Веганські',
+                pastries: 'Тістечка',
+                all: 'Усі'
+            };
+            return map[String(key).toLowerCase()] || String(key);
+        }
+
+        // convert Ukrainian label (or English key) back to category key used by backend
+        function labelToKey(label) {
+            if (!label) return '';
+            const lookup = {
+                'сніданки': 'breakfast',
+                'сніданок': 'breakfast',
+                'обід': 'lunch',
+                'вечеря': 'dinner',
+                'вечеря': 'dinner',
+                'десерти': 'desserts',
+                'салати': 'salads',
+                'супи': 'soups',
+                'закуски': 'snacks',
+                'напої': 'drinks',
+                'веганські': 'vegan',
+                'вегетаріанські': 'vegan',
+                'тістечка': 'pastries',
+                'усі': 'all',
+            };
+            const key = String(label).trim().toLowerCase();
+            if (lookup[key]) return lookup[key];
+            // if user already typed an english key, allow it
+            const englishKeys = Object.keys(lookup).map(k => lookup[k]);
+            if (englishKeys.includes(key)) return key;
+            return '';
+        }
+
+        // Render a single recipe card
+        function renderRecipe(recipe) {
+            const article = document.createElement('article');
+            article.className = 'recipe-card';
+            // set recipe id on article for easier access
+            if (recipe.id) article.dataset.recipeId = recipe.id;
+            // mark source as user for community recipes
+            article.dataset.source = 'user';
+            // store ingredients and instructions for modal
+            article.dataset.ingredients = recipe.ingredients || '';
+            article.dataset.steps = recipe.instructions || '';  // Changed from .instructions to .steps
+            article.dataset.difficulty = recipe.difficulty || 'Середня';
+            article.dataset.time = recipe.cooking_time || recipe.time || '30';
+
+            const image = (recipe.image_path && recipe.image_path.trim()) ? recipe.image_path : 'images/homepage/salad1.jpg';
+            // Debug: log image path for troubleshooting
+            try { console.log('RenderRecipe image:', { id: recipe.id, image }); } catch (e) {}
+            const ingredients = recipe.ingredients || '';
+            const instructions = recipe.instructions || '';
+            const firstIngredient = ingredients.split('|')[0] || 'Рецепт';
+            const timeVal = recipe.cooking_time || recipe.time || '30';
+            const time = isNaN(timeVal) ? timeVal : `${timeVal} хв`;
+
+            article.innerHTML = `
+                <div class="recipe-image" style="background-image: url('${escapeHtml(image)}')"></div>
+                <div class="recipe-info">
+                    <h4>${escapeHtml(recipe.title || 'Без назви')}</h4>
+                    <p class="recipe-description">👨‍🍳 ${escapeHtml(recipe.username || 'Автор')}</p>
+                    <p class="recipe-description">${escapeHtml(firstIngredient)}</p>
+                    <div class="recipe-meta">
+                        <div class="meta-left">
+                            <span class="cook-time">${escapeHtml(time)}</span>
+                            <span class="recipe-category">${escapeHtml(mapCategory(recipe.category || 'Загальне'))}</span>
+                        </div>
+                        <div class="meta-right">
+                            <button class="recipe-button">Рецепт</button>
+                            <button class="details-btn recipe-view-btn" data-recipe='${JSON.stringify(recipe).replace(/'/g, "&apos;")}' style="display:none">Переглянути</button>
+                            <button class="recipe-like" aria-label="Додати в улюблені" data-recipe-id="${recipe.id || ''}">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" stroke="currentColor" stroke-width="2"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // ensure like button has source attribute and add direct click handler (fallback)
+            const likeBtn = article.querySelector('.recipe-like');
+            if (likeBtn) {
+                likeBtn.dataset.source = article.dataset.source || 'user';
+                // direct click handler in case event delegation misses the click
+                likeBtn.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    console.log('community: like clicked', {recipeId: likeBtn.dataset.recipeId, source: likeBtn.dataset.source});
+                    const btn = ev.currentTarget;
+                    const articleEl = btn.closest('.recipe-card');
+                    const recipeId = btn.dataset.recipeId || articleEl?.dataset.recipeId;
+                    const source = btn.dataset.source || articleEl?.dataset.source || 'user';
+                    if (!recipeId) return;
+
+                    // Optimistic UI: toggle immediately for feedback
+                    const wasLiked = btn.classList.contains('liked');
+                    btn.classList.toggle('liked');
+                    if (!wasLiked) {
+                        btn.style.color = '#ff6b6b';
+                        btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+                    } else {
+                        btn.style.color = '';
+                        btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" stroke="currentColor" stroke-width="2"/></svg>';
+                    }
+
+                    // Then call backend; if it fails, revert UI
+                    fetch('backend/session.php')
+                        .then(r => r.json())
+                        .then(data => {
+                            console.log('community: session response', data);
+                            if (data.status !== 'logged') {
+                                // revert and open auth
+                                btn.classList.toggle('liked');
+                                if (wasLiked) { btn.style.color = '#ff6b6b'; btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'; }
+                                else { btn.style.color = ''; btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" stroke="currentColor" stroke-width="2"/></svg>'; }
+                                if (typeof openAuthModal === 'function') openAuthModal();
+                                else alert('Будь ласка, увійдіть, щоб додавати улюблені.');
+                                return;
+                            }
+
+                            const endpoint = wasLiked ? 'remove-favorite.php' : 'add-favorite.php';
+                            const formData = new FormData();
+                            formData.append('recipe_id', recipeId);
+                            formData.append('source', source);
+
+                            console.log('community: calling favorite endpoint', { endpoint, recipeId, source });
+
+                            fetch('backend/' + endpoint, { method: 'POST', body: formData })
+                                .then(r => r.text().then(text => {
+                                    // try parse json, if fails log raw text
+                                    try {
+                                        const json = JSON.parse(text);
+                                        console.log('community: favorite endpoint json', json);
+                                        return json;
+                                    } catch (e) {
+                                        console.log('community: favorite endpoint raw response', text);
+                                        return { success: false, raw: text };
+                                    }
+                                }))
+                                .then(resp => {
+                                    console.log('community: favorite final response', resp);
+                                    if (!(resp && (resp.success || resp.status === 'success'))) {
+                                        // revert UI
+                                        btn.classList.toggle('liked');
+                                        if (wasLiked) { btn.style.color = '#ff6b6b'; btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'; }
+                                        else { btn.style.color = ''; btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" stroke="currentColor" stroke-width="2"/></svg>'; }
+                                        console.error('Favorite response (direct):', resp);
+                                    }
+                                })
+                                .catch(err => {
+                                    // revert on error
+                                    btn.classList.toggle('liked');
+                                    if (wasLiked) { btn.style.color = '#ff6b6b'; btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'; }
+                                    else { btn.style.color = ''; btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" stroke="currentColor" stroke-width="2"/></svg>'; }
+                                    console.error('Favorite error (direct):', err);
+                                });
+                        })
+                        .catch(err => {
+                            // revert and show auth modal
+                            btn.classList.toggle('liked');
+                            if (wasLiked) { btn.style.color = '#ff6b6b'; btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'; }
+                            else { btn.style.color = ''; btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" stroke="currentColor" stroke-width="2"/></svg>'; }
+                            console.error('Session check error (direct):', err);
+                            if (typeof openAuthModal === 'function') openAuthModal();
+                            else alert('Помилка при перевірці аутентифікації.');
+                        });
+                });
+            }
+            grid.appendChild(article);
+        }
+
+        // Paginated load for community recipes (user-added only)
+        const paginationContainer = document.getElementById('pagination');
+        let currentPage = 1;
+        const perPage = 12;
+        // keep track of currently selected category so paging preserves the filter
+        let activeCategory = 'all';
+
+        function buildPagination(pagination) {
+            if (!paginationContainer) return;
+            paginationContainer.innerHTML = '';
+            const total = pagination.total_pages || 1;
+            for (let i = 1; i <= total; i++) {
+                const btn = document.createElement('button');
+                btn.className = `page-btn ${i === currentPage ? 'active' : ''}`;
+                btn.textContent = i;
+                btn.dataset.page = i;
+                btn.addEventListener('click', () => loadRecipes('', activeCategory, Number(btn.dataset.page)));
+                paginationContainer.appendChild(btn);
+            }
+            if (currentPage < total) {
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'page-next';
+                nextBtn.textContent = '→';
+                nextBtn.addEventListener('click', () => loadRecipes('', activeCategory, currentPage + 1));
+                paginationContainer.appendChild(nextBtn);
+            }
+        }
+
+        function loadRecipes(searchTerm = '', category = '', page = 1) {
+            console.log('📥 Завантажуємо рецепти від спільноти... page=', page);
+            currentPage = page;
+            // persist active category so pagination and other controls keep the filter
+            activeCategory = category || activeCategory || 'all';
+            loadingSpinner.style.display = 'block';
+            grid.innerHTML = '';
+            noRecipesMsg.style.display = 'none';
+
+            const params = new URLSearchParams();
+            params.append('page', page);
+            params.append('per_page', perPage);
+            if (searchTerm) params.append('search', searchTerm);
+            if (category && category !== 'all') params.append('category', category);
+
+            fetch('backend/get-all-recipes.php?' + params.toString())
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return response.json();
+                })
+                .then(data => {
+                    loadingSpinner.style.display = 'none';
+                    if (data.status === 'success' && Array.isArray(data.recipes) && data.recipes.length > 0) {
+                        data.recipes.forEach(recipe => renderRecipe(recipe));
+                        buildPagination(data.pagination || { total_pages: 1 });
+                        noRecipesMsg.style.display = 'none';
+                        // Mark favorites robustly: support keys like "user:ID", "admin:ID" or plain "ID"
+                        fetch('backend/get-favorites.php')
+                            .then(r => r.json())
+                            .then(favData => {
+                                if (favData && Array.isArray(favData.favorites)) {
+                                    const favSet = new Set(favData.favorites.map(String));
+                                    document.querySelectorAll('.recipe-like').forEach(btn => {
+                                        const article = btn.closest('.recipe-card');
+                                        const id = (btn.dataset.recipeId || article?.dataset.recipeId || '').toString();
+                                        const source = (btn.dataset.source || article?.dataset.source || 'user').toString();
+                                        if (!id) return;
+                                        const possibleKeys = [
+                                            `${source}:${id}`,
+                                            `user:${id}`,
+                                            `admin:${id}`,
+                                            `${id}`
+                                        ];
+                                        for (const key of possibleKeys) {
+                                            if (favSet.has(key)) {
+                                                btn.classList.add('liked');
+                                                btn.style.color = '#ff6b6b';
+                                                btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+                                                break;
+                                            }
+                                        }
+                                    });
+                                }
+                            })
+                            .catch(err => { console.log('Could not load favorites for community page:', err); });
+                    } else {
+                        grid.innerHTML = '';
+                        noRecipesMsg.style.display = 'block';
+                        if (paginationContainer) paginationContainer.innerHTML = '';
+                    }
+                })
+                .catch(error => {
+                    console.error('❌ Помилка завантаження:', error);
+                    loadingSpinner.style.display = 'none';
+                    grid.innerHTML = `<p style="color:#ff6b6b; grid-column: 1/-1; text-align: center;">⚠️ Помилка завантаження рецептів</p>`;
+                });
+        }
+
+        // Open recipe modal (inline for mobile)
+        function openRecipeModalInline(card) {
+            const title = card.querySelector('h4')?.textContent || 'Рецепт';
+            const rawTime = card.dataset.time || card.querySelector('.cook-time')?.textContent || '';
+            const time = rawTime ? (isNaN(rawTime) ? rawTime : `${rawTime} хв`) : '';
+            const category = card.querySelector('.recipe-category')?.textContent || '';
+            const imgUrl = card.querySelector('.recipe-image')?.style.backgroundImage.slice(4, -1).replace(/"/g, '') || 'images/homepage/salad1.jpg';
+            const ingredientsRaw = card.dataset.ingredients || '';
+            const stepsRaw = card.dataset.steps || '';
+            const difficulty = card.dataset.difficulty || 'Легка';
+
+            // Create modal HTML
+            const modalHtml = `
+                <div class="recipe-modal-overlay">
+                    <div class="recipe-modal">
+                        <button class="modal-close">×</button>
+                        <div class="modal-image-wrap">
+                            <img src="${imgUrl}" alt="${title}" onerror="this.src='images/homepage/salad1.jpg'">
+                        </div>
+                        <div class="modal-body">
+                            <h2 id="modalTitle">${title}</h2>
+                            <div class="modal-meta">
+                                <span class="difficulty">${difficulty}</span>
+                                <span class="cook-time">⏱️ ${time}</span>
+                            </div>
+                            <div class="ingredients">
+                                <h4>🥘 Інгредієнти:</h4>
+                                <ul>
+                                    ${ingredientsRaw.split('|')
+                                        .filter(Boolean)
+                                        .map(i => `<li>${i.trim()}</li>`)
+                                        .join('')}
+                                </ul>
+                            </div>
+                            <div class="preparation">
+                                <h4>📋 Приготування:</h4>
+                                <ol>
+                                    ${stepsRaw.split('|')
+                                        .filter(Boolean)
+                                        .map(s => `<li>${s.trim()}</li>`)
+                                        .join('')}
+                                </ol>
+                            </div>
+                            <section class="comments-section" aria-labelledby="commentsTitle">
+                                <h4 id="commentsTitle">Коментарі</h4>
+                                <div class="comments-list" id="modalCommentsList">
+                                    <!-- comments loaded by JS -->
+                                </div>
+                                <form id="modalCommentForm" class="comment-form">
+                                    <textarea name="comment" placeholder="Напишіть коментар..." required></textarea>
+                                    <button type="submit">Надіслати</button>
+                                </form>
+                            </section>
+                        </div>
+                    </div>
+                </div>`;
+
+            // Add modal to page
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Get references to new elements
+            const modal = document.querySelector('.recipe-modal-overlay:last-child');
+            const closeBtn = modal.querySelector('.modal-close');
+
+            // Open modal with animation
+            requestAnimationFrame(() => {
+                modal.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            });
+
+            // set recipe id on modal and fire event for comments loader
+            try { modal.setAttribute('data-recipe-id', card.dataset.recipeId || card.dataset.recipe_id || ''); } catch (e) {}
+            document.dispatchEvent(new CustomEvent('recipeModalOpen', { detail: { recipeId: card.dataset.recipeId || card.dataset.recipe_id || '' } }));
+
+
+            // Close handlers
+            const closeModal = () => {
+                modal.classList.remove('open');
+                document.body.style.overflow = '';
+                setTimeout(() => modal.remove(), 300);
+            };
+
+            closeBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeModal();
+            });
+        }
+
+        // Open recipe modal
+        function openRecipeModal(recipe) {
+            document.getElementById('modalImage').src = (recipe.image_path && recipe.image_path.trim()) ? recipe.image_path : 'images/homepage/salad1.jpg';
+            document.getElementById('modalTitle').textContent = recipe.title || 'Без назви';
+            
+            // Set difficulty and time (extracted from ingredients first line or default)
+            const difficulty = recipe.difficulty || 'Середня';
+            const time = recipe.cooking_time ? `${recipe.cooking_time} хв` : '30 хв';
+            
+            const difficultyTag = document.getElementById('modalDifficulty');
+            const timeTag = document.getElementById('modalTime');
+            if (difficultyTag) difficultyTag.textContent = difficulty;
+            if (timeTag) timeTag.textContent = time;
+            
+            const ingredientsList = document.getElementById('modalIngredients');
+            ingredientsList.innerHTML = '';
+            (recipe.ingredients || '').split('|').forEach(ing => {
+                if (ing.trim()) {
+                    const li = document.createElement('li');
+                    li.textContent = ing.trim();
+                    ingredientsList.appendChild(li);
+                }
+            });
+            
+            const preparationList = document.getElementById('modalPreparation');
+            preparationList.innerHTML = '';
+            (recipe.instructions || '').split('|').forEach(step => {
+                if (step.trim()) {
+                    const li = document.createElement('li');
+                    li.textContent = step.trim();
+                    preparationList.appendChild(li);
+                }
+            });
+            
+            // mark current recipe id on modal and notify listeners
+            try { modal.setAttribute('data-recipe-id', recipe.id || recipe.recipe_id || ''); } catch (e) {}
+            document.dispatchEvent(new CustomEvent('recipeModalOpen', { detail: { recipeId: recipe.id || recipe.recipe_id || '' } }));
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('modal-open');
+        }
+
+        // Close modal
+        function closeModal() {
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('modal-open');
+        }
+
+        // Event listeners
+        filterBtn.addEventListener('click', () => {
+            const inputVal = (filterInput.value || '').trim();
+            const key = labelToKey(inputVal);
+            if (key) {
+                // if matches a known category label -> filter by category key
+                activeCategory = key;
+                if (key === 'all') loadRecipes('', 'all');
+                else loadRecipes('', key);
+            } else {
+                // search term (clear category)
+                activeCategory = 'all';
+                loadRecipes(inputVal, 'all');
+            }
+        });
+
+        filterInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const inputVal = (filterInput.value || '').trim();
+                const key = labelToKey(inputVal);
+                if (key) {
+                    activeCategory = key;
+                    if (key === 'all') loadRecipes('', 'all');
+                    else loadRecipes('', key);
+                } else {
+                    activeCategory = 'all';
+                    loadRecipes(inputVal, 'all');
+                }
+            }
+        });
+
+        modalClose.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // Handle recipe button clicks (shows modal with recipe details)
+        grid.addEventListener('click', (e) => {
+            if (e.target.classList.contains('recipe-button')) {
+                const card = e.target.closest('.recipe-card');
+                if (card) {
+                    // Use nice inline modal
+                    openRecipeModalInline(card);
+                }
+            }
+            if (e.target.classList.contains('recipe-view-btn')) {
+                try {
+                    const recipeData = JSON.parse(e.target.dataset.recipe);
+                    openRecipeModal(recipeData);
+                } catch (err) {
+                    console.error('Error parsing recipe:', err);
+                }
+            }
+            // Note: like/unlike is handled by a direct per-button listener to avoid double-handling
+        });
+
+        // Initial load
+        loadRecipes();
+
+        // Catalog modal for community page — open modal and delegate category clicks
+        const catalogBtnCommunity = document.getElementById('catalogBtnCommunity');
+        const catalogModalCommunity = document.getElementById('catalogModalCommunity');
+        const closeCatalogCommunity = document.getElementById('closeCatalogCommunity');
+        if (catalogBtnCommunity && catalogModalCommunity) {
+            catalogBtnCommunity.setAttribute('aria-haspopup', 'dialog');
+            catalogBtnCommunity.setAttribute('aria-expanded', 'false');
+            catalogBtnCommunity.addEventListener('click', (e) => {
+                e.stopPropagation();
+                catalogModalCommunity.setAttribute('aria-hidden', 'false');
+                catalogModalCommunity.classList.add('show');
+                catalogBtnCommunity.setAttribute('aria-expanded', 'true');
+                const first = catalogModalCommunity.querySelector('.cat-btn');
+                if (first && typeof first.focus === 'function') first.focus();
+            });
+
+            if (closeCatalogCommunity) {
+                closeCatalogCommunity.addEventListener('click', () => {
+                    catalogModalCommunity.setAttribute('aria-hidden', 'true');
+                    catalogModalCommunity.classList.remove('show');
+                    if (catalogBtnCommunity) catalogBtnCommunity.setAttribute('aria-expanded', 'false');
+                    if (catalogBtnCommunity && typeof catalogBtnCommunity.focus === 'function') catalogBtnCommunity.focus();
+                });
+            }
+
+            // click outside modal closes it
+            catalogModalCommunity.addEventListener('click', (ev) => {
+                if (ev.target === catalogModalCommunity) {
+                    catalogModalCommunity.setAttribute('aria-hidden', 'true');
+                    catalogModalCommunity.classList.remove('show');
+                    if (catalogBtnCommunity && typeof catalogBtnCommunity.focus === 'function') catalogBtnCommunity.focus();
+                }
+            });
+
+            // esc closes
+            document.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape') {
+                    catalogModalCommunity.setAttribute('aria-hidden', 'true');
+                    catalogModalCommunity.classList.remove('show');
+                    if (catalogBtnCommunity && typeof catalogBtnCommunity.focus === 'function') catalogBtnCommunity.focus();
+                }
+            });
+
+            // delegate category clicks inside modal
+            catalogModalCommunity.addEventListener('click', (e) => {
+                const b = e.target.closest('.cat-btn');
+                if (!b) return;
+                const cat = (b.dataset.category || '').toString().toLowerCase();
+                const label = b.textContent || cat;
+                const fi = document.getElementById('filterInput');
+                if (fi) fi.value = label;
+                catalogModalCommunity.setAttribute('aria-hidden', 'true');
+                catalogModalCommunity.classList.remove('show');
+                if (catalogBtnCommunity) catalogBtnCommunity.setAttribute('aria-expanded', 'false');
+                if (catalogBtnCommunity && typeof catalogBtnCommunity.focus === 'function') catalogBtnCommunity.focus();
+                activeCategory = cat || 'all';
+                loadRecipes('', activeCategory);
+            });
+        }
+    });
+    </script>
+</body>
+</html>
